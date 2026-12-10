@@ -98,6 +98,17 @@ async def test_should_report_untrusted_certificate_as_permanent_with_ca_bundle_h
     assert "CONFLUENCE_CA_BUNDLE" in str(error.value)
 ```
 
+## Integração contínua
+
+O workflow `.github/workflows/ci.yml` roda em todo push na `main`, em tags `v*` e em pull requests,
+com Python 3.12 e 3.13. Etapas: `make install`, `make lint`, `make test`, `make audit` e
+`make build`.
+
+- As actions são fixadas por SHA de commit, com a versão em comentário, conforme o guia de
+  segurança do GitHub Actions. Ao atualizar uma action, troque o SHA e o comentário juntos.
+- O token do workflow tem apenas permissão de leitura (`contents: read`).
+- Antes de criar uma tag de versão, confirme que o CI da `main` está verde.
+
 ## Regras do projeto
 
 - **API:** antes de usar um endpoint ou campo novo, confira no OpenAPI oficial

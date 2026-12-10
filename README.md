@@ -1,5 +1,7 @@
 # mgr-confluence-mcp
 
+[![CI](https://github.com/maurigre/mgr-confluence-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/maurigre/mgr-confluence-mcp/actions/workflows/ci.yml)
+
 Este projeto tem duas partes:
 
 - **Servidor MCP** para o Confluence Cloud (REST API v2). Ele lê, cria e atualiza páginas.
