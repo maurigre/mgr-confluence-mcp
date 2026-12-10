@@ -1,0 +1,22 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+
+# Documentos de referencia com dados de terceiros: nao versionar
+exemplos/
+
+# Credenciais nunca ficam no repositorio
+.env
+.env.*
+credentials
+
+# Arquivos de lock de editores
+.~lock.*#
+
+# Instrucoes locais de agente: fora do repositorio por enquanto
+CLAUDE.md
