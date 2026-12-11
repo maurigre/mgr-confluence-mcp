@@ -1,6 +1,6 @@
 ---
 name: mgr-task-planner
-description: Planeja tarefas técnicas (feat, fix, refactor, chore, ci, docs, test, perf, build) a partir de pedidos, páginas do Confluence ou pastas locais, no contexto do repositório atual. Gera cards verificáveis, apresenta para validação e ajustes do usuário, exibe para o Kanban e, somente com confirmação explícita, registra no Confluence com numeração sequencial; encaminha para Spec Kit ou OpenSpec. Use para criar, revisar ou padronizar tarefas de desenvolvimento, bugs, infraestrutura, integrações, testes, refatorações e spikes.
+description: Planeja tarefas técnicas (feat, fix, refactor, chore, ci, docs, test, perf, build) a partir de pedidos, páginas do Confluence ou pastas locais, no contexto do repositório atual. Gera cards verificáveis, apresenta para validação e ajustes do usuário, exibe para o Kanban e, somente com confirmação explícita, registra no Confluence com numeração sequencial; encaminha para Spec Kit, OpenSpec ou mgr-method. Use para criar, revisar ou padronizar tarefas de desenvolvimento, bugs, infraestrutura, integrações, testes, refatorações e spikes.
 ---
 
 # MGR Task Planner
@@ -17,7 +17,7 @@ Leia **.mgr-task.json** na raiz do repositório, quando existir:
 | confluence.page_id | Página única onde as tarefas são registradas |
 | task.default_responsible | Responsável padrão no título |
 | task.initial_status | Status inicial no título (padrão: A fazer) |
-| spec_tool | auto, speckit, openspec ou none |
+| spec_tool | auto, speckit, openspec, mgr-method ou none |
 
 Ferramentas MCP do servidor **mgr-confluence**: confluence_get_page, confluence_list_spaces, confluence_create_page, confluence_update_page, confluence_next_task_number, confluence_append_task.
 
@@ -145,16 +145,35 @@ Título, Tipo, Descrição, Tarefas e Critérios de Aceite são obrigatórios. O
 - CI/build/chore: pipeline ou ferramenta afetada, risco e forma de validação.
 
 ## Encaminhamento para especificação
-Determine a ferramenta por spec_tool; em auto, detecte no repositório:
+Determine a ferramenta por spec_tool; em auto, detecte na raiz do repositório:
 
 | Sinal | Ferramenta | Ação |
 |---|---|---|
 | Pasta .specify/ | GitHub Spec Kit | Executar /speckit.specify com Descrição, Critérios de Aceite, Premissas e regras (o quê e por quê). Detalhes técnicos (Classes, Tarefas) servem de entrada para /speckit.plan. |
 | Pasta openspec/ | OpenSpec | Usar a skill ou comando de proposta do OpenSpec (openspec-propose) com o card completo e um nome de change em kebab-case derivado do título. |
-| Ambas | Perguntar qual usar | |
-| Nenhuma | Informar que nenhuma ferramenta foi detectada e entregar apenas o card | |
+| Arquivo .mgr-core/manifest.json **e** a skill spec-create instalada (pasta spec-create em .claude/skills/, .github/skills/ ou em uma pasta listada em skillsDirs do manifesto) | mgr-method (https://github.com/maurigre/mgr-method) | Usar a skill spec-create conforme a seção mgr-method abaixo. |
+| Mais de um sinal | Perguntar qual usar, listando as ferramentas detectadas | |
+| Nenhum sinal | Informar que nenhuma ferramenta foi detectada e entregar apenas o card | |
+
+O manifesto sozinho não indica uso do mgr-method: ele pode ser resto de uma instalação removida. Se existir .mgr-core/manifest.json sem a skill spec-create, não considere o mgr-method detectado; apenas mencione ao usuário que há uma instalação incompleta ou residual em .mgr-core/, sem alterar nada.
+
+Quando spec_tool fixar uma ferramenta cujo sinal não existe no repositório, informe que ela não está instalada, mostre o comando de instalação indicado pela documentação oficial da ferramenta (para o mgr-method: npx mgr-method@latest install) e entregue apenas o card. Nunca instale ferramentas por conta própria.
 
 Confirme com o usuário antes de iniciar o fluxo de especificação. Inclua o número da tarefa no Confluence, quando houver, para rastreabilidade.
+
+### mgr-method
+1. **Pré-requisito: constituição.** A spec-create e o sdd-check do mgr-method procuram a constituição em docs/sdd/CONSTITUTION.md e param sem ela. Verifique os dois lugares onde ela pode estar:
+
+   | Situação | Ação |
+   |---|---|
+   | docs/sdd/CONSTITUTION.md existe | Seguir para o passo 2. |
+   | Só CONSTITUTION.md na raiz do repositório | Informar que a constituição está na raiz, mas a spec-create a procura em docs/sdd/CONSTITUTION.md e vai parar. Perguntar se o usuário quer movê-la para docs/sdd/ e só seguir depois que ela estiver lá. Não mova, copie nem crie o arquivo por conta própria. |
+   | Nenhum dos dois | Informar e oferecer executar a skill spec-init, que cria a constituição com análise do projeto e revisão humana. |
+
+   Nunca escreva, altere ou infira a constituição por conta própria.
+2. **Tipo de mudança:** a spec-create pede um destes tipos: new feature, behavior change, bugfix, refactor (no behavior change) ou breaking change. Mapeie feat para new feature, fix para bugfix e refactor para refactor. Para os demais tipos do card, ou se a mudança alterar comportamento existente ou quebrar contrato, pergunte ao usuário qual tipo se aplica.
+3. **Brief:** entregue à spec-create o card aprovado como brief, com o número da tarefa no Confluence quando houver. A spec-create grava o brief literalmente em 01-brief.md.
+4. **Demais decisões:** o slug da feature, os princípios da constituição aplicáveis e os checkpoints seguintes são conduzidos pela spec-create, que pergunta ao usuário. Não antecipe essas respostas.
 
 ## Exemplo
 Entrada: [servico-pedidos] Ajustar mapper do client de status de pagamento. Adicionar os novos campos de desconto ao PaymentStatusResponseDto e converter para domínio no PaymentStatusMapper.

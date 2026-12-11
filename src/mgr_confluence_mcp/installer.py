@@ -24,6 +24,7 @@ SKILL_NAME = "mgr-task-planner"
 PROJECT_CONFIG_FILE = ".mgr-task.json"
 CLIENTS = ("claude", "codex", "antigravity", "copilot")
 SOURCES = ("local", "git", "pypi")
+SPEC_TOOLS = ("auto", "speckit", "openspec", "mgr-method", "none")
 FORWARDED_ENV = (
     "CONFLUENCE_BASE_URL",
     "CONFLUENCE_EMAIL",
@@ -181,6 +182,11 @@ def run_init(options: InitOptions) -> list[str]:
     unknown = set(options.clients) - set(CLIENTS)
     if unknown:
         raise ValueError(f"Clientes desconhecidos: {', '.join(sorted(unknown))}")
+    if options.spec_tool not in SPEC_TOOLS:
+        raise ValueError(
+            f"Ferramenta de especificacao desconhecida: {options.spec_tool} "
+            f"(use {', '.join(SPEC_TOOLS)})"
+        )
     report = [_write_project_config(options)]
     report += [_write_client_config(client, options) for client in options.clients]
     skill_dirs = dict.fromkeys(_SKILL_DIRS[client] for client in options.clients)

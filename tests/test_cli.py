@@ -1,3 +1,4 @@
+import json
 import stat
 
 import pytest
@@ -41,3 +42,21 @@ def test_should_exit_with_error_for_invalid_base_url(tmp_path, capsys):
         main(["init", "--target", str(tmp_path), "--base-url", "http://inseguro"])
     assert error.value.code == 2
     assert "https" in capsys.readouterr().err
+
+
+def test_should_accept_mgr_method_as_spec_tool_from_command_line(tmp_path):
+    main(
+        [
+            "init",
+            "--target",
+            str(tmp_path),
+            "--clients",
+            "claude",
+            "--base-url",
+            "https://empresa.atlassian.net",
+            "--spec-tool",
+            "mgr-method",
+        ]
+    )
+    config = json.loads((tmp_path / ".mgr-task.json").read_text())
+    assert config["spec_tool"] == "mgr-method"

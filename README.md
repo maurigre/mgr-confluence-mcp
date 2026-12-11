@@ -136,8 +136,8 @@ esta pasta e o `.venv` depois de rodar o `init`.
    ao Confluence**.
 5. Se você escolher enviar, ela mostra a página de destino e o número que a tarefa vai receber, e
    só grava depois de uma confirmação final.
-6. Se houver Spec Kit (`.specify/`) ou OpenSpec (`openspec/`) no repositório, ela oferece seguir
-   para a especificação.
+6. Se houver Spec Kit (`.specify/`), OpenSpec (`openspec/`) ou mgr-method (`.mgr-core/manifest.json`
+   com a skill `spec-create` instalada) no repositório, ela oferece seguir para a especificação.
 
 ## Segurança: confirmação antes de gravar
 

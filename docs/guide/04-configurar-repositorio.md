@@ -90,7 +90,7 @@ Lido pela skill (o servidor não usa este arquivo):
 | `confluence.page_id` | Página de destino padrão | sim |
 | `task.default_responsible` | Responsável no título da tarefa | sim |
 | `task.initial_status` | Status no título da tarefa | sim |
-| `spec_tool` | `auto` (detecta `.specify/` ou `openspec/`), `speckit`, `openspec` ou `none` | sim |
+| `spec_tool` | `auto` (detecta `.specify/`, `openspec/` ou `.mgr-core/manifest.json` com a skill `spec-create` instalada), `speckit`, `openspec`, `mgr-method` ou `none` | sim |
 
 ### `.mcp.json` (Claude Code)
 

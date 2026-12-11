@@ -129,3 +129,15 @@ def test_should_reject_unknown_client(options):
 def test_should_reject_missing_target_directory(options, tmp_path):
     with pytest.raises(ValueError, match="inexistente"):
         run_init(replace(options, target=tmp_path / "nao-existe"))
+
+
+@pytest.mark.parametrize("spec_tool", ["auto", "speckit", "openspec", "mgr-method", "none"])
+def test_should_record_supported_spec_tool_in_project_config(options, spec_tool):
+    run_init(replace(options, spec_tool=spec_tool))
+    config = json.loads((options.target / ".mgr-task.json").read_text())
+    assert config["spec_tool"] == spec_tool
+
+
+def test_should_reject_unknown_spec_tool(options):
+    with pytest.raises(ValueError, match="mgr-metodo"):
+        run_init(replace(options, spec_tool="mgr-metodo"))

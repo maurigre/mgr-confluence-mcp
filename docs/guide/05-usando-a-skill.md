@@ -37,7 +37,7 @@ Na leitura de pastas, a skill ignora binários, dependências, saídas de build 
  6. Revisão                   → consistência, segurança, nada inventado
  7. Validação com você        → Aprovar ou Ajustar (repete até aprovar)
  8. Destino                   → Apenas exibir ou Exibir e enviar ao Confluence
- 9. Especificação             → Spec Kit ou OpenSpec (opcional)
+ 9. Especificação             → Spec Kit, OpenSpec ou mgr-method (opcional)
 ```
 
 ### Passos 1 a 6: análise e redação
@@ -80,18 +80,72 @@ O número atribuído pode diferir do previsto se outra pessoa registrou uma tare
 
 ### Passo 9: especificação
 
-Se o repositório tiver Spec Kit (`.specify/`) ou OpenSpec (`openspec/`), a skill oferece seguir
-para a especificação:
+Se o repositório tiver Spec Kit (`.specify/`), OpenSpec (`openspec/`) ou
+[mgr-method](https://github.com/maurigre/mgr-method) (`.mgr-core/manifest.json` com a skill
+`spec-create` instalada), a skill oferece seguir para a especificação.
+
+O manifesto sozinho não basta: ele pode sobrar de uma instalação removida. Nesse caso a skill não
+considera o mgr-method detectado e só menciona que há uma instalação residual em `.mgr-core/`,
+sem alterar nada.
+
+Ações por ferramenta:
 
 | Ferramenta | O que a skill faz |
 |---|---|
 | GitHub Spec Kit | Executa `/speckit.specify` com Descrição, Critérios de Aceite, Premissas e regras (o quê e por quê). Classes e Tarefas ficam como entrada para `/speckit.plan` |
 | OpenSpec | Usa `openspec-propose` com o card completo e um nome de change em kebab-case |
-| As duas | Pergunta qual usar |
+| mgr-method | Usa a skill `spec-create` com o card como brief (detalhes abaixo) |
+| Mais de uma | Pergunta qual usar, listando as detectadas |
 | Nenhuma | Entrega apenas o card |
 
 A skill confirma com você antes de iniciar e inclui o número da tarefa no Confluence para
 rastreabilidade. Para chore, ci ou docs pequenos, ela oferece pular esta etapa.
+
+### Encaminhamento para o mgr-method
+
+O [mgr-method](https://github.com/maurigre/mgr-method) conduz a feature do brief à entrega com a
+skill `spec-create`. A skill mgr-task-planner faz a ponte assim:
+
+1. **Constituição:** a `spec-create` procura `docs/sdd/CONSTITUTION.md` e para sem ele. A skill
+   verifica os dois lugares onde a constituição costuma estar:
+
+   | Situação | O que a skill faz |
+   |---|---|
+   | `docs/sdd/CONSTITUTION.md` existe | Segue |
+   | Só `CONSTITUTION.md` na raiz | Avisa que a `spec-create` vai parar e pergunta se você quer movê-la para `docs/sdd/`; não move nada sozinha |
+   | Nenhum dos dois | Oferece rodar a `spec-init`, que cria a constituição com análise do projeto e revisão humana |
+2. **Tipo de mudança:** converte o tipo do card para o vocabulário da `spec-create`:
+
+   | Tipo do card | Tipo na `spec-create` |
+   |---|---|
+   | `feat` | new feature |
+   | `fix` | bugfix |
+   | `refactor` | refactor (no behavior change) |
+   | demais tipos, ou mudança que altera comportamento ou quebra contrato | a skill pergunta: behavior change, breaking change ou outro |
+
+3. **Brief:** entrega o card aprovado como brief, com o número da tarefa no Confluence. A
+   `spec-create` grava o brief literalmente em `specs/<feature>/01-brief.md`.
+4. **Daí em diante:** slug da feature, princípios da constituição e checkpoints são conduzidos pela
+   própria `spec-create`.
+
+Se `spec_tool` for `mgr-method` e o repositório não tiver `.mgr-core/manifest.json`, a skill
+informa que o mgr-method não está instalado, mostra o comando oficial
+(`npx mgr-method@latest install`) e entrega apenas o card. Ela nunca instala ferramentas sozinha.
+
+Exemplo, em um repositório com `.specify/` e o mgr-method instalado (manifesto e `spec-create`):
+
+```
+Ferramentas de especificação detectadas: GitHub Spec Kit (.specify/) e mgr-method
+(.mgr-core/manifest.json e skill spec-create). Qual delas usar para a tarefa 12?
+
+> mgr-method
+
+A constituição está em CONSTITUTION.md, na raiz do repositório, mas a spec-create do mgr-method
+procura docs/sdd/CONSTITUTION.md e vai parar sem ela. Deseja mover o arquivo para docs/sdd/?
+```
+
+Para não ser perguntado a cada tarefa, fixe a escolha em `.mgr-task.json`:
+`"spec_tool": "mgr-method"`.
 
 ## 5.4 Estrutura do card
 

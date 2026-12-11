@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 from mgr_confluence_mcp.config import DEFAULT_CREDENTIALS_FILE, normalize_base_url
-from mgr_confluence_mcp.installer import CLIENTS, SOURCES, InitOptions, run_init
+from mgr_confluence_mcp.installer import CLIENTS, SOURCES, SPEC_TOOLS, InitOptions, run_init
 
 
 def write_credentials(path: Path, base_url: str, email: str, token: str) -> None:
@@ -62,9 +62,7 @@ def _parser() -> argparse.ArgumentParser:
     init.add_argument("--base-url", required=True, help="https://empresa.atlassian.net")
     init.add_argument("--page-id", help="ID da pagina unica de tarefas")
     init.add_argument("--responsible", help="Responsavel padrao no titulo das tarefas")
-    init.add_argument(
-        "--spec-tool", choices=("auto", "speckit", "openspec", "none"), default="auto"
-    )
+    init.add_argument("--spec-tool", choices=SPEC_TOOLS, default="auto")
     init.add_argument("--source", choices=SOURCES, default="local")
     init.add_argument("--package", help="git: git+https://...; pypi: nome==versao")
     init.add_argument("--force", action="store_true", help="Sobrescreve entradas existentes")
